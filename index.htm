@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BDG GOLD</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+    
+    body {
+      margin: 0;
+      font-family: 'Press Start 2P', Arial;
+      background: linear-gradient(135deg, #1a1408, #3a2a00, #1a1408);
+      color: white;
+      text-align: center;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: linear-gradient(90deg, #ffd700, #ffea80, #ffd700, #b8860b);
+      color: black;
+      padding: 20px;
+      font-size: 34px;
+      font-weight: bold;
+      text-shadow: 0 0 20px gold, 0 0 40px #ffd700;
+      box-shadow: 0 6px 25px rgba(255, 215, 0, 0.8);
+      letter-spacing: 4px;
+      border-bottom: 4px solid #b8860b;
+    }
+
+    .subtitle {
+      color: #ffd700;
+      margin: 8px 0 15px;
+      text-shadow: 0 0 15px #ffd700;
+      font-size: 18px;
+    }
+
+    .timer {
+      font-size: 55px;
+      font-weight: bold;
+      color: #ffd700;
+      text-shadow: 0 0 25px #ffd700, 0 0 40px #ffaa00;
+      margin: 15px 0;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .balls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin: 25px 0;
+      padding: 15px;
+    }
+
+    .ball {
+      width: 65px;
+      height: 65px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: bold;
+      color: white;
+      box-shadow: 0 0 30px rgba(255,215,0,0.9),
+                  inset 0 0 20px rgba(255,255,255,0.7);
+      transition: all 0.3s;
+      border: 3px solid #ffd700;
+    }
+
+    .ball:hover { transform: scale(1.2) rotate(10deg); }
+
+    .green { background: linear-gradient(45deg, #00ff88, #00aa44); }
+    .red { background: linear-gradient(45deg, #ff3366, #cc1122); }
+    .violet { background: linear-gradient(45deg, #cc66ff, #aa00ff); }
+
+    .bet-btn {
+      padding: 16px 30px;
+      margin: 10px;
+      font-size: 18px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: bold;
+      box-shadow: 0 0 25px rgba(255,215,0,0.6);
+      transition: all 0.3s;
+    }
+
+    .bet-btn:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 0 40px gold;
+    }
+
+    .green-btn { background: linear-gradient(#00ff88, #00cc66); color: black; }
+    .red-btn { background: linear-gradient(#ff3366, #cc1122); }
+    .violet-btn { background: linear-gradient(#cc66ff, #aa00ff); }
+
+    .controls button {
+      padding: 14px 28px;
+      margin: 8px;
+      border-radius: 50px;
+      font-weight: bold;
+      box-shadow: 0 0 20px gold;
+    }
+
+    .history {
+      max-height: 380px;
+      overflow-y: auto;
+      margin: 20px 10px;
+      background: rgba(0,0,0,0.5);
+      border: 2px solid #ffd700;
+      border-radius: 15px;
+      padding: 10px;
+    }
+
+    th { color: #ffd700; text-shadow: 0 0 8px gold; }
+  </style>
+</head>
+<body>
+  <div class="header">BDG GOLD</div>
+  <h2 class="subtitle">🔥 WinGo 1 Min - Premium 🔥</h2>
+  
+  <div class="timer" id="timer">00:58</div>
+  
+  <div style="margin:20px 0;">
+    <button class="bet-btn green-btn" onclick="placeBet('Green')">🟢 GREEN</button>
+    <button class="bet-btn violet-btn" onclick="placeBet('Violet')">🟣 VIOLET</button>
+    <button class="bet-btn red-btn" onclick="placeBet('Red')">🔴 RED</button>
+  </div>
+
+  <h3 style="color:#ffd700; margin:15px; text-shadow:0 0 10px gold;">NUMBERS</h3>
+  <div class="balls" id="balls"></div>
+
+  <div class="controls">
+    <button onclick="randomBet()" style="background:#ffd700; color:black;">🎲 RANDOM</button>
+    <button onclick="betBigSmall('Big')" style="background:#ffaa00; color:black;">BIG</button>
+    <button onclick="betBigSmall('Small')" style="background:#00ccff; color:black;">SMALL</button>
+  </div>
+
+  <h3 style="color:#ffd700;">Game History</h3>
+  <div class="history">
+    <table id="historyTable">
+      <thead><tr><th>Period</th><th>Num</th><th>Big/Small</th><th>Color</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    let time = 58;
+    let period = 20260505100010726;
+
+    function updateTimer() {
+      const timerEl = document.getElementById('timer');
+      setInterval(() => {
+        time--;
+        if (time < 0) {
+          time = 60;
+          generateResult();
+        }
+        timerEl.textContent = `00:\( {time < 10 ? '0' : ''} \){time}`;
+      }, 1000);
+    }
+
+    function generateBalls() {
+      const container = document.getElementById('balls');
+      container.innerHTML = '';
+      for (let i = 0; i <= 9; i++) {
+        const ball = document.createElement('div');
+        ball.className = `ball ${i===0||i===5 ? 'violet' : i%2===0 ? 'red' : 'green'}`;
+        ball.textContent = i;
+        container.appendChild(ball);
+      }
+    }
+
+    function generateResult() {
+      const num = Math.floor(Math.random() * 10);
+      let color = (num === 0 || num === 5) ? 'Violet' : (num % 2 === 0 ? 'Red' : 'Green');
+      let bigsmall = num >= 5 ? 'Big' : 'Small';
+      
+      period++;
+      
+      const tbody = document.querySelector('#historyTable tbody');
+      const row = `<tr>
+        <td>${period}</td>
+        <td style="font-size:26px; font-weight:bold; color:\( {color==='Violet'?'#cc66ff': color==='Red'?'#ff3366':'#00ff88'}"> \){num}</td>
+        <td>${bigsmall}</td>
+        <td>${color}</td>
+      </tr>`;
+      tbody.innerHTML = row + tbody.innerHTML;
+      
+      alert(`🎉 BDG GOLD\nPeriod ${period}\nResult: \( {num} ( \){color} - ${bigsmall})`);
+    }
+
+    function placeBet(type) {
+      alert(`💎 Aapne ${type} pe bet lagaya!\n(BDG GOLD)`);
+    }
+
+    function betBigSmall(type) {
+      alert(`💰 ${type} pe bet lagaya!`);
+    }
+
+    function randomBet() {
+      alert("🎲 Random Number pe bet lagaya!");
+    }
+
+    generateBalls();
+    updateTimer();
+  </script>
+</body>
+      </html>
